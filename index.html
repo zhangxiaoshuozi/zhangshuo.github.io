@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小硕子的AI合集 · 全模态模型聚合</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #F9F1E0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.5;
+            color: #2d2a24;
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .container { max-width: 1400px; margin: 0 auto; width: 100%; }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .title-area {
+            flex: 1;
+        }
+        .title-line {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+        }
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: #B22A2A;
+        }
+        .subtitle {
+            font-size: 1.3rem;
+            font-weight: 450;
+            color: #5e4b3c;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .count-badge {
+            background: #F6C12C;
+            color: #2d2a24;
+            padding: 0.2rem 0.9rem;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: 1px solid #d9a800;
+        }
+        .tip-note {
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            font-size: 0.95rem;
+        }
+        .priority-tip {
+            background: #F6C12C;
+            color: #3e2e1f;
+            padding: 0.3rem 1.2rem;
+            border-radius: 30px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid #d9a800;
+        }
+        .priority-tip::before {
+            content: "●";
+            color: #B22A2A;
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+        .legend {
+            display: flex;
+            gap: 1.5rem;
+            color: #5e4b3c;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .legend-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+        .legend-dot.domestic {
+            background-color: #B22A2A;
+            border: 2px solid #B22A2A;
+        }
+        .legend-dot.international {
+            background-color: #F9F1E0;
+            border: 1px solid #c0a68b;
+        }
+        /* 头像样式 */
+        .avatar-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background-color: #e0cfbc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+            border: 4px solid #B22A2A;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+            flex-shrink: 0;
+        }
+        .avatar-container:hover {
+            transform: scale(1.05);
+        }
+        .avatar-container .avatar-placeholder {
+            font-size: 2.5rem;
+            color: #5e4b3c;
+            font-weight: 300;
+            line-height: 1;
+        }
+        .avatar-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+        .avatar-container.has-image img {
+            display: block;
+        }
+        .avatar-container.has-image .avatar-placeholder {
+            display: none;
+        }
+        #avatarInput {
+            display: none;
+        }
+        /* 分类导航 */
+        .category-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin: 2rem 0 1.5rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 2px solid #e0cfbc;
+        }
+        .category-btn {
+            background: none;
+            border: 1px solid #c0a68b;
+            font-size: 1rem;
+            font-weight: 500;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            color: #5e4b3c;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: inherit;
+            background-color: rgba(255,255,255,0.4);
+        }
+        .category-btn.active {
+            background: #B22A2A;
+            color: white;
+            border-color: #B22A2A;
+            font-weight: 600;
+        }
+        .category-btn:hover {
+            background: #F6C12C;
+            color: #2d2a24;
+            border-color: #d9a800;
+        }
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.2rem;
+            margin: 1rem 0 2.5rem;
+        }
+        .card {
+            background: #FFF9F0;
+            border-radius: 18px;
+            padding: 1rem 0.8rem;
+            text-align: center;
+            text-decoration: none;
+            color: #2d2a24;
+            font-weight: 500;
+            transition: transform 0.15s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            border: 1px solid #e0cfbc;
+            word-break: break-word;
+            min-height: 100px;
+        }
+        .card.domestic {
+            background-color: #B22A2A;
+            color: white;
+            border: 2px solid #B22A2A;
+            box-shadow: 0 6px 14px rgba(178,42,42,0.2);
+        }
+        .card.international {
+            border: 1px solid #c0a68b;
+            background-color: #FFFDF8;
+            color: #2d2a24;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -8px rgba(178,42,42,0.15);
+        }
+        .card.domestic:hover {
+            background-color: #9e2525;
+            box-shadow: 0 20px 25px -8px rgba(178,42,42,0.3);
+        }
+        .card-type-tag {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 30px;
+            background-color: rgba(0,0,0,0.05);
+            color: inherit;
+            margin-top: 0.3rem;
+            display: inline-block;
+        }
+        .domestic .card-type-tag {
+            background-color: rgba(255,255,255,0.2);
+            color: white;
+        }
+        .footer-note {
+            text-align: center;
+            margin-top: 3rem;
+            color: #8b7a6a;
+            font-size: 0.9rem;
+            border-top: 1px dashed #cfbca8;
+            padding-top: 2rem;
+        }
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            .subtitle { font-size: 1.1rem; }
+            .cards-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+            .card { min-height: 85px; padding: 0.8rem 0.3rem; font-size: 0.9rem; }
+            .avatar-container { width: 60px; height: 60px; }
+            .category-btn { font-size: 0.9rem; padding: 0.4rem 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title-area">
+                <div class="title-line">
+                    <h1>小硕子的AI合集</h1>
+                    <span class="subtitle">
+                        全模态模型聚合
+                        <span class="count-badge" id="countDisplay">+78个模型</span>
+                    </span>
+                </div>
+                <div class="tip-note">
+                    <span class="priority-tip">红色卡片为国内平台，优先推荐</span>
+                    <div class="legend">
+                        <span class="legend-item"><span class="legend-dot domestic"></span> 国内模型</span>
+                        <span class="legend-item"><span class="legend-dot international"></span> 国际模型</span>
+                    </div>
+                </div>
+            </div>
+            <!-- 头像区域：点击上传图片 -->
+            <div class="avatar-container" id="avatarContainer">
+                <div class="avatar-placeholder">+</div>
+                <img id="avatarImage" src="#" alt="avatar">
+                <input type="file" id="avatarInput" accept="image/*">
+            </div>
+        </div>
+
+        <!-- 分类导航 -->
+        <div class="category-nav" id="categoryNav">
+            <button class="category-btn active" data-category="all">全部模型</button>
+            <button class="category-btn" data-category="llm">大语言模型</button>
+            <button class="category-btn" data-category="image">图像模型</button>
+            <button class="category-btn" data-category="video">视频模型</button>
+            <button class="category-btn" data-category="code">代码模型</button>
+            <button class="category-btn" data-category="audio">语音模型</button>
+            <button class="category-btn" data-category="vision">视觉理解</button>
+            <button class="category-btn" data-category="multimodal">多模态模型</button>
+        </div>
+
+        <div id="cardsContainer" class="cards-grid"></div>
+
+        <div class="footer-note">
+            ⚡ 点击卡片直达官网 · 持续收录全球AI模型
+        </div>
+    </div>
+
+    <script>
+        // 头像上传功能
+        const avatarContainer = document.getElementById('avatarContainer');
+        const avatarInput = document.getElementById('avatarInput');
+        const avatarImage = document.getElementById('avatarImage');
+
+        avatarContainer.addEventListener('click', () => {
+            avatarInput.click();
+        });
+
+        avatarInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    avatarImage.src = event.target.result;
+                    avatarContainer.classList.add('has-image');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 模型数据：按分类整理（包含国内/国际标识）
+        const modelData = {
+            // 大语言模型 (LLM)
+            llm: [
+                // 国内
+                { name: 'DeepSeek-V3', url: 'https://chat.deepseek.com', type: 'domestic', category: 'llm', sub: '671B MoE' },
+                { name: 'Qwen3-235B', url: 'https://tongyi.aliyun.com', type: 'domestic', category: 'llm', sub: 'MoE' },
+                { name: 'GLM-4.5', url: 'https://www.zhipu.ai', type: 'domestic', category: 'llm', sub: '335B MoE' },
+                { name: '文心一言 5.0', url: 'https://yiyan.baidu.com', type: 'domestic', category: 'llm', sub: '2.4T参数' },
+                { name: '豆包 2.0', url: 'https://www.doubao.com', type: 'domestic', category: 'llm', sub: '字节跳动' },
+                { name: '混元 3.0', url: 'https://hunyuan.tencent.com', type: 'domestic', category: 'llm', sub: '腾讯' },
+                { name: '讯飞星火', url: 'https://xinghuo.xfyun.cn', type: 'domestic', category: 'llm', sub: '科大讯飞' },
+                { name: 'MiniMax M2.5', url: 'https://www.minimax.ai', type: 'domestic', category: 'llm', sub: 'Agent优化' },
+                // 国际
+                { name: 'GPT-5', url: 'https://openai.com', type: 'international', category: 'llm', sub: '2T MoE' },
+                { name: 'Claude 4', url: 'https://anthropic.com', type: 'international', category: 'llm', sub: 'Anthropic' },
+                { name: 'Gemini 3.0', url: 'https://gemini.google.com', type: 'international', category: 'llm', sub: '104语言' },
+                { name: 'Grok 3', url: 'https://x.ai', type: 'international', category: 'llm', sub: 'xAI' },
+                { name: 'Mistral Large', url: 'https://mistral.ai', type: 'international', category: 'llm', sub: 'Mistral' },
+                { name: 'Llama 4', url: 'https://ai.meta.com', type: 'international', category: 'llm', sub: 'Meta' },
+                { name: 'Cohere Command', url: 'https://cohere.com', type: 'international', category: 'llm', sub: 'Cohere' }
+            ],
+            // 图像模型
+            image: [
+                // 国内
+                { name: '通义万相-Wan', url: 'https://wanx.aliyun.com', type: 'domestic', category: 'image', sub: '文生图' },
+                { name: 'Qwen-Image', url: 'https://tongyi.aliyun.com/qianwen', type: 'domestic', category: 'image', sub: '20B参数' },
+                { name: '文心一格', url: 'https://yige.baidu.com', type: 'domestic', category: 'image', sub: '百度' },
+                { name: '混元文生图', url: 'https://hunyuan.tencent.com', type: 'domestic', category: 'image', sub: '腾讯' },
+                { name: '豆包文生图', url: 'https://www.doubao.com', type: 'domestic', category: 'image', sub: '字节' },
+                { name: '智谱CogView', url: 'https://www.zhipu.ai', type: 'domestic', category: 'image', sub: '智谱' },
+                // 国际
+                { name: 'DALL-E 4', url: 'https://openai.com', type: 'international', category: 'image', sub: 'OpenAI' },
+                { name: 'Midjourney', url: 'https://midjourney.com', type: 'international', category: 'image', sub: 'V7' },
+                { name: 'Stable Diffusion 4', url: 'https://stability.ai', type: 'international', category: 'image', sub: 'Stability' },
+                { name: 'Flux.1 Pro', url: 'https://flux.ai', type: 'international', category: 'image', sub: 'Black Forest' },
+                { name: 'Imagen 3', url: 'https://deepmind.google', type: 'international', category: 'image', sub: 'Google' }
+            ],
+            // 视频模型
+            video: [
+                // 国内
+                { name: '可灵 Kling', url: 'https://app.klingai.com/cn', type: 'domestic', category: 'video', sub: '快手' },
+                { name: '通义万相-Wan', url: 'https://wanx.aliyun.com', type: 'domestic', category: 'video', sub: '文生视频' },
+                { name: '混元视频', url: 'https://hunyuan.tencent.com', type: 'domestic', category: 'video', sub: '130亿参数' },
+                { name: 'Vidu Q2', url: 'https://vidu.com', type: 'domestic', category: 'video', sub: '生数科技' },
+                { name: '海螺 Hailuo', url: 'https://hailuo.minimax.ai', type: 'domestic', category: 'video', sub: 'MiniMax' },
+                { name: '即梦 AI', url: 'https://jimeng.jianying.com', type: 'domestic', category: 'video', sub: '字节/剪映' },
+                { name: 'PixVerse v4.5', url: 'https://pixverse.ai', type: 'domestic', category: 'video', sub: '国内团队' },
+                { name: '白日梦 AI', url: 'https://brm.ai', type: 'domestic', category: 'video', sub: '动漫视频' },
+                // 国际
+                { name: 'Sora 2', url: 'https://openai.com', type: 'international', category: 'video', sub: 'OpenAI' },
+                { name: 'Runway Gen-4', url: 'https://runwayml.com', type: 'international', category: 'video', sub: 'Runway' },
+                { name: 'Pika 2.0', url: 'https://pika.art', type: 'international', category: 'video', sub: 'Pika' },
+                { name: 'Luma Dream', url: 'https://lumalabs.ai', type: 'international', category: 'video', sub: 'Luma' },
+                { name: 'Veo 3.1', url: 'https://deepmind.google', type: 'international', category: 'video', sub: 'Google' }
+            ],
+            // 代码模型
+            code: [
+                // 国内
+                { name: 'Qwen-Coder', url: 'https://tongyi.aliyun.com', type: 'domestic', category: 'code', sub: '阿里' },
+                { name: 'CodeGeeX4', url: 'https://codegeex.cn', type: 'domestic', category: 'code', sub: '智谱' },
+                { name: '文心快码', url: 'https://comate.baidu.com', type: 'domestic', category: 'code', sub: '百度' },
+                { name: '豆包MarsCode', url: 'https://www.marscode.cn', type: 'domestic', category: 'code', sub: '字节' },
+                // 国际
+                { name: 'GitHub Copilot', url: 'https://github.com/features/copilot', type: 'international', category: 'code', sub: 'GitHub' },
+                { name: 'Cursor', url: 'https://cursor.sh', type: 'international', category: 'code', sub: 'AI IDE' },
+                { name: 'Claude Code', url: 'https://anthropic.com', type: 'international', category: 'code', sub: 'Anthropic' },
+                { name: 'Codeium', url: 'https://codeium.com', type: 'international', category: 'code', sub: 'Codeium' }
+            ],
+            // 语音模型
+            audio: [
+                // 国内
+                { name: '通义听悟', url: 'https://tingwu.aliyun.com', type: 'domestic', category: 'audio', sub: '阿里' },
+                { name: '讯飞语音', url: 'https://voice.xfyun.cn', type: 'domestic', category: 'audio', sub: '科大讯飞' },
+                { name: '豆包语音', url: 'https://www.doubao.com', type: 'domestic', category: 'audio', sub: '字节' },
+                { name: '思倍数智', url: 'https://www.speech.cn', type: 'domestic', category: 'audio', sub: '思必驰' },
+                // 国际
+                { name: 'ElevenLabs', url: 'https://elevenlabs.io', type: 'international', category: 'audio', sub: 'TTS' },
+                { name: 'Whisper 4', url: 'https://openai.com', type: 'international', category: 'audio', sub: 'OpenAI' },
+                { name: 'Suno', url: 'https://suno.ai', type: 'international', category: 'audio', sub: '音乐生成' },
+                { name: 'Udio', url: 'https://udio.com', type: 'international', category: 'audio', sub: '音乐' }
+            ],
+            // 视觉理解
+            vision: [
+                // 国内
+                { name: 'Qwen-VL', url: 'https://tongyi.aliyun.com', type: 'domestic', category: 'vision', sub: '阿里' },
+                { name: 'GLM-4V', url: 'https://www.zhipu.ai', type: 'domestic', category: 'vision', sub: '智谱' },
+                { name: '文心视觉', url: 'https://yiyan.baidu.com', type: 'domestic', category: 'vision', sub: '百度' },
+                { name: '混元视觉', url: 'https://hunyuan.tencent.com', type: 'domestic', category: 'vision', sub: '腾讯' },
+                { name: 'Kimi K2.5', url: 'https://kimi.moonshot.cn', type: 'domestic', category: 'vision', sub: '月之暗面' },
+                // 国际
+                { name: 'GPT-4V', url: 'https://openai.com', type: 'international', category: 'vision', sub: 'OpenAI' },
+                { name: 'Claude 3.7', url: 'https://anthropic.com', type: 'international', category: 'vision', sub: 'Anthropic' },
+                { name: 'Gemini Vision', url: 'https://gemini.google.com', type: 'international', category: 'vision', sub: 'Google' }
+            ],
+            // 多模态模型
+            multimodal: [
+                // 国内
+                { name: '通义千问', url: 'https://tongyi.aliyun.com', type: 'domestic', category: 'multimodal', sub: '图文音视频' },
+                { name: 'GLM-4.5V', url: 'https://www.zhipu.ai', type: 'domestic', category: 'multimodal', sub: '3D推理' },
+                { name: '混元多模态', url: 'https://hunyuan.tencent.com', type: 'domestic', category: 'multimodal', sub: '腾讯' },
+                { name: '豆包 2.0', url: 'https://www.doubao.com', type: 'domestic', category: 'multimodal', sub: '字节' },
+                { name: 'MiniMax', url: 'https://www.minimax.ai', type: 'domestic', category: 'multimodal', sub: '多模态' },
+                // 国际
+                { name: 'GPT-5 Turbo', url: 'https://openai.com', type: 'international', category: 'multimodal', sub: '全模态' },
+                { name: 'Claude 4', url: 'https://anthropic.com', type: 'international', category: 'multimodal', sub: '多模态' },
+                { name: 'Gemini 3.0', url: 'https://gemini.google.com', type: 'international', category: 'multimodal', sub: '多模态' }
+            ]
+        };
+
+        // 合并所有模型并添加分类标签
+        const allModels = [
+            ...modelData.llm,
+            ...modelData.image,
+            ...modelData.video,
+            ...modelData.code,
+            ...modelData.audio,
+            ...modelData.vision,
+            ...modelData.multimodal
+        ];
+
+        // DOM 元素
+        const container = document.getElementById('cardsContainer');
+        const countSpan = document.getElementById('countDisplay');
+        const categoryButtons = document.querySelectorAll('.category-btn');
+
+        // 当前选中的分类
+        let currentCategory = 'all';
+
+        // 根据分类过滤模型
+        function getFilteredModels(category) {
+            if (category === 'all') return allModels;
+            return allModels.filter(model => model.category === category);
+        }
+
+        // 渲染卡片
+        function renderCards(category) {
+            const filtered = getFilteredModels(category);
+            countSpan.innerText = `+${filtered.length}个模型`;
+            
+            container.innerHTML = filtered.map(item => 
+                `<a href="${item.url}" class="card ${item.type}" target="_blank" rel="noopener noreferrer">
+                    ${item.name}
+                    <span class="card-type-tag">${item.sub || item.category}</span>
+                </a>`
+            ).join('');
+        }
+
+        // 切换分类激活状态
+        function setActiveCategory(category) {
+            categoryButtons.forEach(btn => {
+                const btnCategory = btn.dataset.category;
+                btn.classList.toggle('active', btnCategory === category);
+            });
+        }
+
+        // 绑定分类点击事件
+        categoryButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const category = btn.dataset.category;
+                currentCategory = category;
+                renderCards(category);
+                setActiveCategory(category);
+            });
+        });
+
+        // 初始渲染
+        renderCards('all');
+    </script>
+</body>
+</html>
